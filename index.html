@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Evelyn Vance | Professor of Computer Science & AI Portal</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts (Outfit and Playfair Display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- React & ReactDOM (Production) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone for JSX Compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#F0F4F8',
+              100: '#D9E2EC',
+              200: '#BCCCDC',
+              300: '#9FB3C8',
+              400: '#829AB1',
+              500: '#627D98',
+              600: '#486581',
+              700: '#334E68',
+              800: '#243E56',
+              900: '#102B4C',
+              950: '#0A192F',
+            },
+            gold: {
+              50: '#FDFBF7',
+              100: '#F7EFC6',
+              200: '#F0DF91',
+              300: '#E7CC59',
+              400: '#DFBA2E',
+              500: '#D4AF37', // Gold base
+              600: '#B8962E',
+              700: '#8F7320',
+              800: '#665114',
+              900: '#3D3008',
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS for Glassmorphism, animations and scrollbars -->
+  <style type="text/tailwindcss">
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        @apply bg-navy-50 text-navy-950 transition-colors duration-300 font-sans;
+      }
+      body.dark {
+        @apply bg-navy-950 text-navy-100;
+      }
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      @apply bg-transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      @apply bg-navy-300 dark:bg-navy-800 rounded-full hover:bg-navy-400 dark:hover:bg-navy-700;
+    }
+
+    .glass-card {
+      @apply bg-white/70 dark:bg-navy-900/40 backdrop-blur-lg border border-white/30 dark:border-navy-800/30 shadow-xl rounded-2xl;
+    }
+    .glass-navbar {
+      @apply bg-white/80 dark:bg-navy-950/80 backdrop-blur-md border-b border-navy-100/50 dark:border-navy-900/30;
+    }
+    .glass-input {
+      @apply bg-white/60 dark:bg-navy-900/30 border border-navy-200 dark:border-navy-800 rounded-xl focus:ring-2 focus:ring-gold-500 focus:border-transparent outline-none transition-all duration-200 text-navy-900 dark:text-navy-100;
+    }
+    
+    .gold-gradient-text {
+      @apply bg-gradient-to-r from-gold-600 via-gold-500 to-amber-600 bg-clip-text text-transparent dark:from-gold-300 dark:via-gold-400 dark:to-amber-300;
+    }
+    .navy-gradient-text {
+      @apply bg-gradient-to-r from-navy-950 to-navy-700 bg-clip-text text-transparent dark:from-navy-100 dark:to-navy-400;
+    }
+
+    .shimmer-button {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.1) 30%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0.1) 70%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+      opacity: 0;
+    }
+    .shimmer-button:hover::after {
+      opacity: 1;
+      left: 120%;
+      top: 120%;
+    }
+  </style>
+</head>
+<body>
+  
+  <div id="root"></div>
+
+  <!-- React Code Implementation -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- MAIN APP ---
+    function App() {
+      const [darkMode, setDarkMode] = useState(false);
+      const [currentTab, setCurrentTab] = useState('home');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [showScrollToTop, setShowScrollToTop] = useState(false);
+
+      // Handle dark/light mode
+      const toggleDarkMode = () => {
+        setDarkMode(!darkMode);
+      };
+
+      useEffect(() => {
+        if (darkMode) {
+          document.body.classList.add('dark');
+        } else {
+          document.body.classList.remove('dark');
+        }
+      }, [darkMode]);
+
+      // Detect scroll for Back-to-Top Button
+      useEffect(() => {
+        const handleScroll = () => {
+          if (window.scrollY > 400) {
+            setShowScrollToTop(true);
+          } else {
+            setShowScrollToTop(false);
+          }
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const scrollToTop = () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const handleTabChange = (tabId) => {
+        setCurrentTab(tabId);
+        setMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col transition-colors duration-300">
+          
+          {/* Header & Sticky Navbar */}
+          <Navbar 
+            currentTab={currentTab} 
+            handleTabChange={handleTabChange}
+            darkMode={darkMode}
+            toggleDarkMode={toggleDarkMode}
+            mobileMenuOpen={mobileMenuOpen}
+            setMobileMenuOpen={setMobileMenuOpen}
+          />
+          
+          {/* Main Content Area */}
+          <main className="flex-grow pt-20">
+            {currentTab === 'home' && <HeroSection handleTabChange={handleTabChange} />}
+            {currentTab === 'about' && <AboutSection />}
+            {currentTab === 'teaching' && <TeachingSection />}
+            {currentTab === 'resources' && <ResourcesSection />}
+            {currentTab === 'quiz' && <QuizSection />}
+            {currentTab === 'dashboard' && <DashboardSection />}
+            {currentTab === 'research' && <ResearchSection />}
+            {currentTab === 'achievements' && <AchievementsSection />}
+            {currentTab === 'gallery' && <GallerySection />}
+            {currentTab === 'contact' && <ContactSection />}
+          </main>
+          
+          {/* Footer */}
+          <Footer handleTabChange={handleTabChange} />
+
+          {/* Scroll To Top Button */}
+          {showScrollToTop && (
+            <button 
+              onClick={scrollToTop}
+              className="fixed bottom-6 right-6 z-50 p-3 bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-white rounded-full shadow-lg shadow-gold-500/30 transform hover:-translate-y-1 hover:scale-110 transition-all duration-300 flex items-center justify-center w-12 h-12"
+              aria-label="Scroll to top"
+            >
+              <i className="fa-solid fa-arrow-up text-lg"></i>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // --- STICKY NAVBAR COMPONENT ---
+    function Navbar({ currentTab, handleTabChange, darkMode, toggleDarkMode, mobileMenuOpen, setMobileMenuOpen }) {
+      const navItems = [
+        { id: 'home', label: 'Home', icon: 'fa-house' },
+        { id: 'about', label: 'About', icon: 'fa-user' },
+        { id: 'teaching', label: 'Teaching', icon: 'fa-chalkboard-user' },
+        { id: 'resources', label: 'Resources', icon: 'fa-folder-open' },
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'quiz', label: 'Quiz', icon: 'fa-circle-question' },
+        { id: 'research', label: 'Research', icon: 'fa-flask' },
+        { id: 'achievements', label: 'Achievements', icon: 'fa-award' },
+        { id: 'gallery', label: 'Gallery', icon: 'fa-images' },
+        { id: 'contact', label: 'Contact', icon: 'fa-envelope' }
+      ];
+
+      return (
+        <nav className="fixed top-0 left-0 right-0 z-40 glass-navbar shadow-md transition-all duration-300">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between h-20">
+              
+              {/* Institutional & Profile Logo */}
+              <div className="flex items-center space-x-3 cursor-pointer" onClick={() => handleTabChange('home')}>
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-navy-900 to-navy-700 dark:from-navy-800 dark:to-navy-950 flex items-center justify-center border border-gold-500/40">
+                  <span className="font-serif font-bold text-gold-500 text-lg">EV</span>
+                </div>
+                <div>
+                  <span className="font-serif font-bold text-lg text-navy-950 dark:text-white block leading-none">Dr. Evelyn Vance</span>
+                  <span className="text-[10px] text-navy-500 dark:text-navy-400 font-semibold tracking-wider uppercase">Computer Science & AI</span>
+                </div>
+              </div>
+
+              {/* Desktop Nav Items */}
+              <div className="hidden xl:flex items-center space-x-1">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleTabChange(item.id)}
+                    className={`px-3 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 flex items-center space-x-1.5 uppercase ${
+                      currentTab === item.id 
+                        ? 'bg-navy-900/10 text-navy-900 dark:bg-white/10 dark:text-gold-400 border border-gold-500/20' 
+                        : 'text-navy-600 hover:text-navy-900 hover:bg-navy-50 dark:text-navy-300 dark:hover:text-white dark:hover:bg-navy-900/50'
+                    }`}
+                  >
+                    <i className={`fa-solid ${item.icon} text-[11px]`}></i>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Action items: Theme Toggle + Mobile Menu trigger */}
+              <div className="flex items-center space-x-4">
+                
+                {/* Theme Toggle Button */}
+                <button
+                  onClick={toggleDarkMode}
+                  className="p-2.5 rounded-xl bg-navy-100 hover:bg-navy-200 dark:bg-navy-900 dark:hover:bg-navy-800 text-navy-700 dark:text-gold-400 transition-colors border border-transparent dark:border-navy-800"
+                  aria-label="Toggle theme"
+                >
+                  <i className={`fa-solid ${darkMode ? 'fa-sun' : 'fa-moon'} text-base`}></i>
+                </button>
+
+                {/* Mobile Menu Toggle Button */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="xl:hidden p-2.5 rounded-xl bg-navy-100 hover:bg-navy-200 dark:bg-navy-900 dark:hover:bg-navy-800 text-navy-700 dark:text-navy-300 transition-colors border border-transparent dark:border-navy-800"
+                  aria-label="Toggle mobile menu"
+                >
+                  <i className={`fa-solid ${mobileMenuOpen ? 'fa-xmark' : 'fa-bars'} text-lg`}></i>
+                </button>
+
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Navigation Dropdown */}
+          {mobileMenuOpen && (
+            <div className="xl:hidden glass-navbar border-t border-navy-100/50 dark:border-navy-900/30 max-h-[80vh] overflow-y-auto">
+              <div className="px-4 pt-2 pb-6 space-y-1.5">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleTabChange(item.id)}
+                    className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center space-x-3 transition-all ${
+                      currentTab === item.id
+                        ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950 font-bold'
+                        : 'text-navy-700 hover:bg-navy-100 dark:text-navy-300 dark:hover:bg-navy-900/50'
+                    }`}
+                  >
+                    <i className={`fa-solid ${item.icon} w-5`}></i>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </nav>
+      );
+    }
+
+    // --- ANIMATED COUNTER COMPONENT ---
+    function Counter({ end, duration = 2000, prefix = "", suffix = "" }) {
+      const [count, setCount] = useState(0);
+
+      useEffect(() => {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          setCount(Math.floor(progress * end));
+          if (progress < 1) {
+            window.requestAnimationFrame(step);
+          }
+        };
+        window.requestAnimationFrame(step);
+      }, [end, duration]);
+
+      return (
+        <span>{prefix}{count}{suffix}</span>
+      );
+    }
+
+    // --- HERO SECTION COMPONENT ---
+    function HeroSection({ handleTabChange }) {
+      const accomplishments = [
+        { count: 12, label: 'Journal Papers', icon: 'fa-file-lines' },
+        { count: 4, label: 'Patents Filed', icon: 'fa-lightbulb' },
+        { count: 2000, label: 'Citations', icon: 'fa-quote-left', suffix: '+' },
+        { count: 15, label: 'Years Teaching', icon: 'fa-chalkboard-user' }
+      ];
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          {/* Main Hero Card Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            {/* Left: Introduction & Biography (7 Columns) */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 bg-gold-500/10 dark:bg-gold-500/20 text-gold-600 dark:text-gold-400 rounded-full border border-gold-500/20">
+                <i className="fa-solid fa-graduation-cap text-sm"></i>
+                <span className="text-xs font-semibold tracking-wider uppercase">Aetheris Institute of Technology</span>
+              </div>
+              
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold leading-tight">
+                <span className="block text-navy-950 dark:text-white">Dr. Evelyn Vance</span>
+                <span className="block mt-1 font-sans text-2xl md:text-3xl font-medium gold-gradient-text">
+                  Professor of Computer Science & AI
+                </span>
+              </h1>
+              
+              <p className="text-navy-600 dark:text-navy-300 text-base md:text-lg leading-relaxed max-w-xl">
+                Welcome to my academic portal. I specialize in designing Explainable Neural Networks, Neuro-Symbolic Artificial Intelligence, and Trustworthy Robotics. I teach and research with the mission to empower the next generation of engineers, scholars, and innovators.
+              </p>
+
+              {/* Research Interests Bullets */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
+                <div className="flex items-center space-x-3 text-sm text-navy-700 dark:text-navy-300">
+                  <div className="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 flex items-center justify-center text-gold-500 border border-gold-500/20">
+                    <i className="fa-solid fa-brain text-xs"></i>
+                  </div>
+                  <span className="font-semibold">Deep Learning & Explainable AI</span>
+                </div>
+                <div className="flex items-center space-x-3 text-sm text-navy-700 dark:text-navy-300">
+                  <div className="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 flex items-center justify-center text-gold-500 border border-gold-500/20">
+                    <i className="fa-solid fa-robot text-xs"></i>
+                  </div>
+                  <span className="font-semibold">Autonomous Systems & Robotics</span>
+                </div>
+                <div className="flex items-center space-x-3 text-sm text-navy-700 dark:text-navy-300">
+                  <div className="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 flex items-center justify-center text-gold-500 border border-gold-500/20">
+                    <i className="fa-solid fa-code text-xs"></i>
+                  </div>
+                  <span className="font-semibold">Algorithmic Optimizations</span>
+                </div>
+                <div className="flex items-center space-x-3 text-sm text-navy-700 dark:text-navy-300">
+                  <div className="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 flex items-center justify-center text-gold-500 border border-gold-500/20">
+                    <i className="fa-solid fa-microchip text-xs"></i>
+                  </div>
+                  <span className="font-semibold">Neuro-Symbolic Integration</span>
+                </div>
+              </div>
+
+              {/* Call-to-actions */}
+              <div className="flex flex-wrap gap-4 pt-2">
+                <button 
+                  onClick={() => handleTabChange('resources')}
+                  className="shimmer-button px-6 py-3.5 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-950 hover:to-navy-900 dark:from-gold-500 dark:to-amber-500 dark:hover:from-gold-600 dark:hover:to-amber-600 text-white dark:text-navy-950 font-semibold rounded-xl shadow-lg transition-all duration-300 flex items-center space-x-2 text-sm"
+                >
+                  <i className="fa-solid fa-folder-open"></i>
+                  <span>Student Resource Hub</span>
+                </button>
+                
+                <button 
+                  onClick={() => handleTabChange('contact')}
+                  className="px-6 py-3.5 bg-white/70 hover:bg-white dark:bg-navy-900/40 dark:hover:bg-navy-900/60 border border-navy-200 dark:border-navy-800 text-navy-700 dark:text-gold-400 font-semibold rounded-xl transition-all duration-300 flex items-center space-x-2 text-sm"
+                >
+                  <i className="fa-solid fa-calendar-check"></i>
+                  <span>Office Hours Booking</span>
+                </button>
+              </div>
+
+              {/* Academic Social Profile Icons */}
+              <div className="pt-4 flex items-center space-x-3">
+                <span className="text-xs text-navy-500 font-semibold uppercase tracking-wider">Profiles:</span>
+                <div className="flex space-x-2.5">
+                  <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-white hover:bg-navy-100 dark:bg-navy-900 dark:hover:bg-navy-800 border border-navy-200 dark:border-navy-850 flex items-center justify-center text-navy-600 dark:text-navy-300 hover:text-navy-950 dark:hover:text-gold-400 transition-all shadow-sm" title="LinkedIn">
+                    <i className="fa-brands fa-linkedin-in text-sm"></i>
+                  </a>
+                  <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-white hover:bg-navy-100 dark:bg-navy-900 dark:hover:bg-navy-800 border border-navy-200 dark:border-navy-850 flex items-center justify-center text-navy-600 dark:text-navy-300 hover:text-navy-950 dark:hover:text-gold-400 transition-all shadow-sm" title="Google Scholar">
+                    <i className="fa-solid fa-graduation-cap text-sm"></i>
+                  </a>
+                  <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-white hover:bg-navy-100 dark:bg-navy-900 dark:hover:bg-navy-800 border border-navy-200 dark:border-navy-850 flex items-center justify-center text-navy-600 dark:text-navy-300 hover:text-navy-950 dark:hover:text-gold-400 transition-all shadow-sm" title="ORCID">
+                    <i className="fa-brands fa-orcid text-sm"></i>
+                  </a>
+                  <a href="https://researchgate.net" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-white hover:bg-navy-100 dark:bg-navy-900 dark:hover:bg-navy-800 border border-navy-200 dark:border-navy-850 flex items-center justify-center text-navy-600 dark:text-navy-300 hover:text-navy-950 dark:hover:text-gold-400 transition-all shadow-sm" title="ResearchGate">
+                    <i className="fa-brands fa-researchgate text-sm"></i>
+                  </a>
+                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-white hover:bg-navy-100 dark:bg-navy-900 dark:hover:bg-navy-800 border border-navy-200 dark:border-navy-850 flex items-center justify-center text-navy-600 dark:text-navy-350 hover:text-navy-950 dark:hover:text-gold-400 transition-all shadow-sm" title="GitHub">
+                    <i className="fa-brands fa-github text-sm"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            
+            {/* Right: Portrait Image & Contact Box (5 Columns) */}
+            <div className="lg:col-span-5 relative">
+              {/* Decorative backdrop shapes */}
+              <div className="absolute -top-6 -left-6 w-48 h-48 bg-gold-500/10 rounded-full blur-3xl -z-10"></div>
+              <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-navy-500/10 rounded-full blur-3xl -z-10"></div>
+              
+              <div className="glass-card overflow-hidden p-3 relative border-white/40 dark:border-navy-800/40">
+                <div className="relative rounded-xl overflow-hidden h-[360px] md:h-[400px] bg-navy-100 dark:bg-navy-950 flex items-center justify-center">
+                  <img 
+                    src="./assets/images/professor.jpg" 
+                    alt="Dr. Evelyn Vance Portrait" 
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                    onError={(e) => {
+                      // Fallback if image isn't available
+                      e.target.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop';
+                    }}
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-navy-950/80 via-navy-950/40 to-transparent p-6 text-white">
+                    <span className="text-xs text-gold-400 font-semibold tracking-widest uppercase">Office Hour</span>
+                    <h3 className="font-semibold text-lg">Mon & Wed, 2:00 PM – 4:00 PM</h3>
+                    <p className="text-xs text-navy-200 flex items-center mt-1">
+                      <i className="fa-solid fa-location-dot mr-1 text-gold-500"></i>
+                      Engineering Hall, Suite 408-A
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Quick Stats Grid */}
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
+            {accomplishments.map((stat, i) => (
+              <div key={i} className="glass-card p-6 flex items-center space-x-4 transform hover:-translate-y-1 transition-all duration-300 border-white/20 dark:border-navy-900/20">
+                <div className="w-12 h-12 rounded-xl bg-navy-100 dark:bg-navy-900 flex items-center justify-center text-gold-500 text-xl border border-gold-500/10">
+                  <i className={`fa-solid ${stat.icon}`}></i>
+                </div>
+                <div>
+                  <span className="text-2xl md:text-3xl font-extrabold font-serif text-navy-950 dark:text-white block leading-tight">
+                    <Counter end={stat.count} suffix={stat.suffix || ""} />
+                  </span>
+                  <span className="text-xs text-navy-500 dark:text-navy-400 font-semibold uppercase tracking-wider">{stat.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Featured Sections Quick Cards */}
+          <div className="mt-16 space-y-6">
+            <h2 className="text-2xl font-serif font-bold text-navy-950 dark:text-white flex items-center space-x-3">
+              <span className="w-8 h-[2px] bg-gold-500"></span>
+              <span>Quick Navigation Portal</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <div 
+                onClick={() => handleTabChange('teaching')} 
+                className="group glass-card p-6 cursor-pointer hover:border-gold-500/40 dark:hover:border-gold-500/30 transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-graduation-cap"></i>
+                  </div>
+                  <h3 className="text-lg font-bold font-serif group-hover:text-gold-500 dark:group-hover:text-gold-400 transition-colors">Courses & Syllabus</h3>
+                  <p className="text-xs text-navy-500 dark:text-navy-400">View current schedules, detailed learning outcomes, reference material, and recommended books.</p>
+                </div>
+                <div className="mt-4 text-xs font-semibold text-gold-500 flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+                  <span>Explore Courses</span>
+                  <i className="fa-solid fa-arrow-right"></i>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => handleTabChange('resources')} 
+                className="group glass-card p-6 cursor-pointer hover:border-gold-500/40 dark:hover:border-gold-500/30 transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-file-pdf"></i>
+                  </div>
+                  <h3 className="text-lg font-bold font-serif group-hover:text-gold-500 dark:group-hover:text-gold-400 transition-colors">Student Resource Center</h3>
+                  <p className="text-xs text-navy-500 dark:text-navy-400">Download lecture slides, practical lab manuals, unit assignments, and previous year question papers.</p>
+                </div>
+                <div className="mt-4 text-xs font-semibold text-gold-500 flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+                  <span>Access Resources</span>
+                  <i className="fa-solid fa-arrow-right"></i>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => handleTabChange('dashboard')} 
+                className="group glass-card p-6 cursor-pointer hover:border-gold-500/40 dark:hover:border-gold-500/30 transform hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-chart-line"></i>
+                  </div>
+                  <h3 className="text-lg font-bold font-serif group-hover:text-gold-500 dark:group-hover:text-gold-400 transition-colors">Academic Dashboard</h3>
+                  <p className="text-xs text-navy-500 dark:text-navy-400">Interactive academic logs, quiz marks summary, overall attendance records, and performance charts.</p>
+                </div>
+                <div className="mt-4 text-xs font-semibold text-gold-500 flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+                  <span>View Analytics</span>
+                  <i className="fa-solid fa-arrow-right"></i>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Inspirational Quote Card */}
+          <div className="mt-16 glass-card p-8 text-center max-w-4xl mx-auto border-gold-500/10 bg-gradient-to-br from-navy-100/50 via-white/50 to-white/70 dark:from-navy-950/20 dark:via-navy-900/30 dark:to-navy-900/50 relative overflow-hidden">
+            <div className="absolute -top-10 -left-10 text-gold-500/5 dark:text-gold-500/10 text-[180px] font-serif pointer-events-none">“</div>
+            <p className="font-serif italic text-lg md:text-xl text-navy-800 dark:text-navy-200 relative z-10 leading-relaxed">
+              "Artificial Intelligence is not just about writing algorithms to process data; it is about building architectures that mirror our curiosity, reasoning, and desire to understand the universe."
+            </p>
+            <div className="mt-4 font-semibold text-gold-500 dark:text-gold-400 tracking-wider text-xs uppercase relative z-10">
+              — Dr. Evelyn Vance, 2026 Teaching Creed
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    // --- ABOUT SECTION COMPONENT ---
+    function AboutSection() {
+      const timelineData = [
+        { year: '2022 - Present', title: 'Professor & Lab Director', institution: 'Aetheris Institute of Technology', desc: 'Heading the Explainable AI & Autonomous Systems Research Laboratory. Mentoring 6 Ph.D. scholars and lecturing senior algorithms & deep learning.' },
+        { year: '2017 - 2022', title: 'Associate Professor', institution: 'Pacific Cascade University', desc: 'Lectured Machine Learning and Design Analysis of Algorithms. Developed hybrid curriculums combining software engineering with AI ethics.' },
+        { year: '2013 - 2017', title: 'Assistant Professor & Postdoc Researcher', institution: 'Stanford Artificial Intelligence Lab', desc: 'Conducted postdoctoral research on deep reinforcement learning in humanoid robotic applications, while acting as a lecturer.' },
+        { year: '2010 - 2013', title: 'Doctoral Scholar (Ph.D.)', institution: 'Massachusetts Institute of Technology', desc: 'Specialized in computer vision architectures and neural network interpretability. Published 8 peer-reviewed IEEE papers.' }
+      ];
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Profile Portfolio</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Academic Legacy & Background</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Discover Dr. Evelyn Vance's academic journey, educational qualifications, core specializations, and professional vision.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left Box: Summary details (5 Columns) */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="glass-card p-6 space-y-6">
+                <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-800 pb-3">
+                  <i className="fa-solid fa-id-card text-gold-500"></i>
+                  <span>Credentials Snapshot</span>
+                </h3>
+                
+                <div className="space-y-4 text-sm">
+                  <div>
+                    <span className="text-xs text-navy-400 dark:text-navy-505 font-semibold block uppercase">Qualifications</span>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">Ph.D. in Computer Science & Artificial Intelligence (MIT, 2013)</p>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">M.S. in Computer Science (Stanford University, 2009)</p>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">B.Tech. in Computer Science & Engineering (UC Berkeley, 2007)</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-navy-400 dark:text-navy-550 font-semibold block uppercase">Areas of Specialization</span>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">Explainable Neural Architectures, Autonomous Robotics, Neuro-Symbolic Computing, Multi-Agent Systems.</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-navy-400 dark:text-navy-550 font-semibold block uppercase">Professional Memberships</span>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">Senior Member, IEEE (since 2018)</p>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">ACM Fellow (since 2023)</p>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">AAAI Advisory Council Representative</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-navy-400 dark:text-navy-550 font-semibold block uppercase">Key Certifications</span>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">Stanford Advanced Project Management Certification</p>
+                    <p className="text-navy-700 dark:text-navy-200 font-medium">AWS Certified Machine Learning – Specialty</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Vision & Mission Card */}
+              <div className="glass-card p-6 bg-gradient-to-br from-navy-900 to-navy-950 text-white border-none shadow-gold-500/5 relative overflow-hidden">
+                <div className="absolute right-0 bottom-0 text-navy-800 text-[120px] font-bold opacity-30 select-none pointer-events-none translate-y-8 translate-x-4">
+                  <i className="fa-solid fa-compass"></i>
+                </div>
+                <h3 className="font-serif font-bold text-xl text-gold-400 border-b border-navy-800 pb-3 mb-4">
+                  Vision & Mission
+                </h3>
+                <div className="space-y-4 text-sm leading-relaxed text-navy-200">
+                  <p>
+                    <strong className="text-white">Vision:</strong> To advance the boundaries of human-robot understanding by creating systems that are not just intelligent, but fundamentally transparent, explainable, and ethically aligned.
+                  </p>
+                  <p>
+                    <strong className="text-white">Mission:</strong> To foster an inclusive, inquiry-based academic environment that challenges students to solve real-world problems through logical rigor, creative system design, and algorithmic thinking.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Box: Academic Journey Timeline (7 Columns) */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="glass-card p-6 md:p-8">
+                <h3 className="font-serif font-bold text-2xl text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-800 pb-4 mb-6">
+                  <i className="fa-solid fa-clock-rotate-left text-gold-500"></i>
+                  <span>Academic Journey Timeline</span>
+                </h3>
+
+                <div className="relative border-l-2 border-gold-500/30 dark:border-gold-500/20 ml-2 md:ml-4 pl-6 md:pl-8 space-y-8">
+                  {timelineData.map((node, index) => (
+                    <div key={index} className="relative group">
+                      
+                      {/* Timeline Dot Indicator */}
+                      <span className="absolute -left-[35px] md:-left-[43px] top-1.5 w-4 h-4 rounded-full bg-white dark:bg-navy-900 border-2 border-gold-500 group-hover:bg-gold-500 transition-colors duration-300 shadow-md"></span>
+                      
+                      <div className="space-y-1">
+                        <span className="inline-block text-xs font-bold text-gold-600 dark:text-gold-400 px-2.5 py-0.5 bg-gold-500/10 dark:bg-gold-500/20 rounded-md">
+                          {node.year}
+                        </span>
+                        <h4 className="text-base md:text-lg font-bold text-navy-950 dark:text-white group-hover:text-gold-500 dark:group-hover:text-gold-400 transition-colors">
+                          {node.title}
+                        </h4>
+                        <span className="block text-xs font-semibold text-navy-450 dark:text-navy-500">
+                          {node.institution}
+                        </span>
+                        <p className="text-xs md:text-sm text-navy-600 dark:text-navy-400 leading-relaxed mt-1">
+                          {node.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- TEACHING SECTION COMPONENT ---
+    function TeachingSection() {
+      const [activeSubjectTab, setActiveSubjectTab] = useState('cs401');
+
+      const subjects = {
+        cs401: {
+          code: 'CS 401',
+          name: 'Advanced Artificial Intelligence & Deep Learning',
+          semester: 'Fall Semester (UG/PG)',
+          outcomes: [
+            'Formulate and train feedforward, recurrent, convolutional, and transformer-based neural network models.',
+            'Evaluate AI safety, interpretability constraints, and analyze explanation frameworks (LIME, SHAP).',
+            'Develop intelligent autonomous systems in PyTorch.'
+          ],
+          objectives: [
+            'Provide mathematical foundations of deep architecture optimizations.',
+            'Develop hand-on engineering competence in deep modeling.',
+            'Establish design protocols for safety-critical machine learning systems.'
+          ],
+          methodology: 'Interactive slides, weekly lab coding workshops, open-source group projects, and paper seminar presentations.',
+          books: [
+            'Deep Learning by Ian Goodfellow, Yoshua Bengio, and Aaron Courville (MIT Press)',
+            'Artificial Intelligence: A Modern Approach by Stuart Russell and Peter Norvig (Pearson)'
+          ]
+        },
+        cs302: {
+          code: 'CS 302',
+          name: 'Design and Analysis of Algorithms',
+          semester: 'Spring Semester (UG)',
+          outcomes: [
+            'Assess computational complexity using asymptotic notations (Big O, Theta, Omega).',
+            'Implement dynamic programming, greedy methods, and divide-and-conquer strategy paradigms.',
+            'Evaluate NP-completeness and design heuristic solutions.'
+          ],
+          objectives: [
+            'Instill structural logic for complexity analysis and algorithmic correctness.',
+            'Empower students with problem-solving patterns suitable for big data systems.'
+          ],
+          methodology: 'Blackboard design proofs, live programming contests (hackathons), algorithmic visualization tasks.',
+          books: [
+            'Introduction to Algorithms (CLRS) by Cormen, Leiserson, Rivest, and Stein',
+            'Algorithm Design by Jon Kleinberg and Éva Tardos'
+          ]
+        },
+        cs505: {
+          code: 'CS 505 / FDP',
+          name: 'Explainable AI Foundations & Industry Applications',
+          semester: 'Winter Workshop (Faculty & Ph.D.)',
+          outcomes: [
+            'Deconstruct complex black-box deep learning models into interpretable component models.',
+            'Deploy industry-standard model-agnostic explanation tools in compliance with European Union AI Act principles.'
+          ],
+          objectives: [
+            'Deliver high-fidelity professional development for researchers transitioning into AI trust auditing fields.'
+          ],
+          methodology: 'Case studies reviews, collaborative notebook sandboxing, regulatory compliance guidelines study.',
+          books: [
+            'Interpretable Machine Learning by Christoph Molnar (Leanpub)',
+            'Explainable AI: Foundations, Methodologies, and Applications by Springer-Verlag'
+          ]
+        }
+      };
+
+      const pastSubjects = [
+        { code: 'CS 101', name: 'Introduction to Computer Science & Logic', years: '2017 – 2019' },
+        { code: 'CS 204', name: 'Data Structures and Algorithms', years: '2019 – 2021' },
+        { code: 'CS 410', name: 'Computer Vision & Convolutional Networks', years: '2021 – 2023' }
+      ];
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Academic Curriculum</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Teaching Portfolio</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Review currently taught courses, syllabi, educational outcomes, methodologies, and historical academic subjects.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left: Active Course Navigation (4 Columns) */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="glass-card p-5 space-y-3">
+                <h3 className="font-serif font-bold text-base text-navy-950 dark:text-white tracking-wide uppercase border-b border-navy-100 dark:border-navy-800 pb-2 flex items-center space-x-2">
+                  <i className="fa-solid fa-graduation-cap text-gold-500"></i>
+                  <span>Active Courses</span>
+                </h3>
+                
+                <div className="space-y-2">
+                  {Object.keys(subjects).map((key) => (
+                    <button
+                      key={key}
+                      onClick={() => setActiveSubjectTab(key)}
+                      className={`w-full text-left px-4 py-3.5 rounded-xl transition-all flex items-start space-x-3 text-xs md:text-sm font-semibold border ${
+                        activeSubjectTab === key 
+                          ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950 border-gold-500 shadow-md' 
+                          : 'bg-white/40 hover:bg-navy-100 dark:bg-navy-900/30 dark:hover:bg-navy-900/60 border-transparent text-navy-700 dark:text-navy-300'
+                      }`}
+                    >
+                      <i className="fa-solid fa-book-open mt-0.5"></i>
+                      <div>
+                        <span className="block font-bold">{subjects[key].code}</span>
+                        <span className="block text-[11px] opacity-80 mt-0.5 font-normal line-clamp-1">{subjects[key].name}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Past Subjects List */}
+              <div className="glass-card p-5 space-y-4">
+                <h3 className="font-serif font-bold text-base text-navy-950 dark:text-white tracking-wide uppercase border-b border-navy-100 dark:border-navy-800 pb-2 flex items-center space-x-2">
+                  <i className="fa-solid fa-clock-rotate-left text-gold-500"></i>
+                  <span>Past Course Archives</span>
+                </h3>
+                
+                <div className="space-y-2">
+                  {pastSubjects.map((item, index) => (
+                    <div key={index} className="flex justify-between items-center text-xs p-3 bg-white/30 dark:bg-navy-900/20 border border-white/20 dark:border-navy-850 rounded-xl">
+                      <div className="font-semibold">
+                        <span className="text-navy-500 dark:text-navy-450 block font-bold">{item.code}</span>
+                        <span className="text-navy-700 dark:text-navy-200">{item.name}</span>
+                      </div>
+                      <span className="text-[10px] text-gold-600 dark:text-gold-400 bg-gold-500/10 px-2 py-0.5 rounded font-bold uppercase">{item.years}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Active Subject Detailed Syllabus Dashboard (8 Columns) */}
+            <div className="lg:col-span-8">
+              <div className="glass-card p-6 md:p-8 space-y-6">
+                
+                {/* Course Title Area */}
+                <div className="border-b border-navy-100 dark:border-navy-800 pb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-gold-600 dark:text-gold-400 bg-gold-500/10 dark:bg-gold-500/20 px-2.5 py-1 rounded-md">
+                      {subjects[activeSubjectTab].code}
+                    </span>
+                    <span className="text-xs text-navy-500 dark:text-navy-400 flex items-center font-semibold">
+                      <i className="fa-solid fa-calendar mr-1.5 text-gold-500"></i>
+                      {subjects[activeSubjectTab].semester}
+                    </span>
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-serif font-bold text-navy-950 dark:text-white mt-3">
+                    {subjects[activeSubjectTab].name}
+                  </h2>
+                </div>
+
+                {/* Grid for Objectives & Outcomes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  {/* Objectives */}
+                  <div className="space-y-3">
+                    <h4 className="font-serif font-bold text-lg text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-850 pb-1.5">
+                      <i className="fa-solid fa-compass text-gold-500 text-sm"></i>
+                      <span>Course Objectives</span>
+                    </h4>
+                    <ul className="space-y-2 text-xs md:text-sm text-navy-600 dark:text-navy-300">
+                      {subjects[activeSubjectTab].objectives.map((obj, i) => (
+                        <li key={i} className="flex items-start space-x-2">
+                          <i className="fa-solid fa-chevron-right text-[10px] text-gold-500 mt-1"></i>
+                          <span>{obj}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Outcomes */}
+                  <div className="space-y-3">
+                    <h4 className="font-serif font-bold text-lg text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-850 pb-1.5">
+                      <i className="fa-solid fa-clipboard-check text-gold-500 text-sm"></i>
+                      <span>Learning Outcomes</span>
+                    </h4>
+                    <ul className="space-y-2 text-xs md:text-sm text-navy-600 dark:text-navy-300">
+                      {subjects[activeSubjectTab].outcomes.map((out, i) => (
+                        <li key={i} className="flex items-start space-x-2">
+                          <i className="fa-solid fa-chevron-right text-[10px] text-gold-500 mt-1"></i>
+                          <span>{out}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                </div>
+
+                {/* Teaching Methodology */}
+                <div className="space-y-3 bg-white/40 dark:bg-navy-900/20 p-5 border border-white/20 dark:border-navy-800/30 rounded-xl">
+                  <h4 className="font-serif font-bold text-base text-navy-950 dark:text-white flex items-center space-x-2">
+                    <i className="fa-solid fa-person-chalkboard text-gold-500"></i>
+                    <span>Teaching Methodology</span>
+                  </h4>
+                  <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300 leading-relaxed">
+                    {subjects[activeSubjectTab].methodology}
+                  </p>
+                </div>
+
+                {/* Recommended Reading */}
+                <div className="space-y-3">
+                  <h4 className="font-serif font-bold text-base text-navy-950 dark:text-white flex items-center space-x-2">
+                    <i className="fa-solid fa-book text-gold-500"></i>
+                    <span>Recommended & Reference Books</span>
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {subjects[activeSubjectTab].books.map((book, i) => (
+                      <div key={i} className="flex items-start space-x-3 p-3 bg-white/25 dark:bg-navy-900/35 border border-white/30 dark:border-navy-900/20 rounded-xl">
+                        <div className="w-8 h-8 rounded-lg bg-gold-500/10 dark:bg-gold-500/20 flex items-center justify-center text-gold-600 dark:text-gold-400 font-bold text-xs">
+                          {i + 1}
+                        </div>
+                        <span className="text-xs md:text-sm text-navy-700 dark:text-navy-200 leading-snug">{book}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- STUDENT RESOURCE HUB COMPONENT ---
+    function ResourcesSection() {
+      const [activeSubTab, setActiveSubTab] = useState('notes');
+
+      const resourcesData = {
+        notes: [
+          { title: 'Unit 1: Introduction to Deep Learning', course: 'CS 401', size: '4.8 MB', format: 'PDF', icon: 'fa-file-pdf', color: 'text-rose-500' },
+          { title: 'Unit 2: Convolutional Neural Networks (CNNs)', course: 'CS 401', size: '12.4 MB', format: 'PPTX', icon: 'fa-file-powerpoint', color: 'text-amber-500' },
+          { title: 'Lecture 5: Backpropagation Mathematics', course: 'CS 401', size: '28 min video', format: 'Video Lecture', icon: 'fa-file-video', color: 'text-blue-500', link: 'https://youtube.com' },
+          { title: 'Unit 3: Recurrent Networks & LSTM Architectures', course: 'CS 401', size: '3.9 MB', format: 'PDF', icon: 'fa-file-pdf', color: 'text-rose-500' },
+          { title: 'Unit 1: Asymptotic Complexity & Proofs', course: 'CS 302', size: '5.2 MB', format: 'PDF', icon: 'fa-file-pdf', color: 'text-rose-500' },
+          { title: 'Unit 2: Divide and Conquer Algorithms', course: 'CS 302', size: '8.1 MB', format: 'PPTX', icon: 'fa-file-powerpoint', color: 'text-amber-500' }
+        ],
+        assignments: [
+          { title: 'Assignment 1: Feedforward Network Implementation', course: 'CS 401', deadline: 'Jul 24, 2026', instructions: 'Implement a multi-layer perceptron from scratch in numpy, detailing backpropagation calculations.', weight: '10%' },
+          { title: 'Assignment 2: Complexity Analysis Problems', course: 'CS 302', deadline: 'Jul 28, 2026', instructions: 'Resolve the recurrence relations and write recursive algorithms for matrix multiplication proofs.', weight: '15%' }
+        ],
+        practicals: [
+          { title: 'Lab 1: PyTorch Basics & Automatic Differentiation', course: 'CS 401', schedule: 'Tuesdays, 10:00 AM', Objective: 'Understand gradient calculation graphs, PyTorch tensor syntax, and basic learning loops.' },
+          { title: 'Lab 2: Custom CNN Layer & Image Classifier', course: 'CS 401', schedule: 'Tuesdays, 10:00 AM', Objective: 'Build, train, and validate a custom convolutional classifier on CIFAR-10 data.' },
+          { title: 'Lab 1: Recurrence and Sorting Verification', course: 'CS 302', schedule: 'Thursdays, 2:00 PM', Objective: 'Implement and measure worst/best case times of quicksort, mergesort, and heapsort.' }
+        ],
+        papers: [
+          { title: 'CS 401 – End Sem Exam Paper', year: '2025', semester: 'Fall Term', format: 'PDF', size: '1.2 MB' },
+          { title: 'CS 401 – Mid Sem Exam Paper', year: '2025', semester: 'Fall Term', format: 'PDF', size: '940 KB' },
+          { title: 'CS 302 – End Sem Exam Paper', year: '2024', semester: 'Spring Term', format: 'PDF', size: '1.5 MB' },
+          { title: 'CS 302 – Mid Sem Exam Paper', year: '2024', semester: 'Spring Term', format: 'PDF', size: '1.1 MB' }
+        ]
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Student Resource Portal</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Academic Resource Hub</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Access unit lecture notes, coding assignments, practical schedules, lab manuals, and previous examination records.</p>
+          </div>
+
+          {/* Sub Tab Navigation */}
+          <div className="flex justify-center border-b border-navy-200 dark:border-navy-800 mb-10 max-w-2xl mx-auto">
+            <div className="flex space-x-1 sm:space-x-4">
+              {[
+                { id: 'notes', label: 'Lecture Notes', icon: 'fa-file-lines' },
+                { id: 'assignments', label: 'Assignments', icon: 'fa-clipboard-question' },
+                { id: 'practicals', label: 'Practicals & Lab', icon: 'fa-flask' },
+                { id: 'papers', label: 'Previous Papers', icon: 'fa-scroll' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveSubTab(tab.id)}
+                  className={`pb-4 px-3 text-xs md:text-sm font-semibold tracking-wider flex items-center space-x-2 border-b-2 transition-all ${
+                    activeSubTab === tab.id 
+                      ? 'border-gold-500 text-gold-600 dark:text-gold-400 font-bold' 
+                      : 'border-transparent text-navy-500 hover:text-navy-800 dark:hover:text-white'
+                  }`}
+                >
+                  <i className={`fa-solid ${tab.icon}`}></i>
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tab Content Panels */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            {/* LECTURE NOTES PANEL */}
+            {activeSubTab === 'notes' && resourcesData.notes.map((item, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col justify-between hover:border-gold-500/20 transform hover:-translate-y-1 transition-all duration-300">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-start">
+                    <span className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-navy-500 dark:text-navy-400 px-2 py-0.5 rounded uppercase">
+                      {item.course}
+                    </span>
+                    <span className="text-[10px] font-bold text-gold-600 dark:text-gold-400 bg-gold-500/10 px-2 py-0.5 rounded uppercase">
+                      {item.format}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-navy-950 dark:text-white line-clamp-2 leading-snug">
+                    {item.title}
+                  </h3>
+                </div>
+                <div className="mt-6 flex justify-between items-center border-t border-navy-100 dark:border-navy-800 pt-4">
+                  <span className="text-xs text-navy-400 font-semibold flex items-center">
+                    <i className="fa-solid fa-server mr-1"></i>
+                    {item.size}
+                  </span>
+                  
+                  {item.format === 'Video Lecture' ? (
+                    <a 
+                      href={item.link} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs font-bold text-blue-500 hover:text-blue-600 flex items-center space-x-1"
+                    >
+                      <i className="fa-solid fa-circle-play"></i>
+                      <span>Watch Stream</span>
+                    </a>
+                  ) : (
+                    <button className="text-xs font-bold text-gold-500 hover:text-gold-600 flex items-center space-x-1">
+                      <i className="fa-solid fa-download"></i>
+                      <span>Download File</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {/* ASSIGNMENTS PANEL */}
+            {activeSubTab === 'assignments' && resourcesData.assignments.map((item, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col justify-between hover:border-gold-500/20 transform hover:-translate-y-1 transition-all duration-300 md:col-span-2 lg:col-span-3 lg:max-w-3xl lg:mx-auto lg:w-full">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-navy-500 dark:text-navy-400 px-2.5 py-0.5 rounded uppercase">
+                      {item.course}
+                    </span>
+                    <span className="text-[10px] font-bold text-rose-500 bg-rose-500/10 px-2.5 py-0.5 rounded uppercase">
+                      Weight: {item.weight}
+                    </span>
+                  </div>
+                  
+                  <h3 className="font-bold text-lg text-navy-950 dark:text-white leading-tight">
+                    {item.title}
+                  </h3>
+                  
+                  <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300 leading-relaxed bg-navy-100/30 dark:bg-navy-900/20 p-4 border border-navy-105 dark:border-navy-850 rounded-xl">
+                    <strong>Instructions:</strong> {item.instructions}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap justify-between items-center gap-4 border-t border-navy-100 dark:border-navy-800 pt-4">
+                  <span className="text-xs text-rose-500 font-bold flex items-center">
+                    <i className="fa-solid fa-clock-rotate-left mr-1.5"></i>
+                    Deadline: {item.deadline}
+                  </span>
+                  
+                  <button className="px-4 py-2 bg-navy-900 dark:bg-gold-500 dark:hover:bg-gold-600 dark:text-navy-950 hover:bg-navy-950 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all">
+                    <i className="fa-solid fa-download"></i>
+                    <span>Download Instructions (Dummy)</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* PRACTICAL LAB MANUALS PANEL */}
+            {activeSubTab === 'practicals' && resourcesData.practicals.map((item, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col justify-between hover:border-gold-500/20 transform hover:-translate-y-1 transition-all duration-300">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-navy-500 dark:text-navy-400 px-2 py-0.5 rounded uppercase">
+                      {item.course}
+                    </span>
+                    <span className="text-[10px] text-gold-600 dark:text-gold-400 font-semibold flex items-center">
+                      <i className="fa-solid fa-calendar mr-1"></i>
+                      {item.schedule}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-navy-950 dark:text-white leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-navy-600 dark:text-navy-400 line-clamp-3">
+                    <strong>Objectives:</strong> {item.Objective}
+                  </p>
+                </div>
+                <div className="mt-6 flex justify-between items-center border-t border-navy-100 dark:border-navy-800 pt-4">
+                  <span className="text-xs text-navy-450 font-semibold">Lab Manual 2026</span>
+                  
+                  <button className="text-xs font-bold text-gold-500 hover:text-gold-600 flex items-center space-x-1">
+                    <i className="fa-solid fa-file-pdf"></i>
+                    <span>Download PDF</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* PREVIOUS YEAR PAPERS PANEL */}
+            {activeSubTab === 'papers' && resourcesData.papers.map((item, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col justify-between hover:border-gold-500/20 transform hover:-translate-y-1 transition-all duration-300">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-navy-500 dark:text-navy-400 px-2 py-0.5 rounded uppercase">
+                      {item.year} Exam Archive
+                    </span>
+                    <span className="text-[10px] font-bold text-gold-600 dark:text-gold-400 bg-gold-500/10 px-2 py-0.5 rounded uppercase">
+                      {item.format}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-navy-950 dark:text-white leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-navy-400 font-semibold">{item.semester}</p>
+                </div>
+                <div className="mt-6 flex justify-between items-center border-t border-navy-100 dark:border-navy-800 pt-4">
+                  <span className="text-xs text-navy-450 dark:text-navy-500 font-semibold flex items-center">
+                    <i className="fa-solid fa-server mr-1"></i>
+                    {item.size}
+                  </span>
+                  
+                  <button className="text-xs font-bold text-gold-500 hover:text-gold-600 flex items-center space-x-1">
+                    <i className="fa-solid fa-download"></i>
+                    <span>Download Paper</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- INTERACTIVE MCQ QUIZ PAGE ---
+    function QuizSection() {
+      const questions = [
+        {
+          question: "Which neural network architecture is primarily characterized by Self-Attention mechanisms?",
+          options: ["Convolutional Neural Network (CNN)", "Recurrent Neural Network (RNN)", "Transformer Network", "Autoencoder"],
+          correct: 2
+        },
+        {
+          question: "What asymptotic complexity represents the worst-case traversal of a Binary Search Tree (BST) without balance constraints?",
+          options: ["O(log n)", "O(n)", "O(n log n)", "O(1)"],
+          correct: 1
+        },
+        {
+          question: "In Model-Agnostic Explainable AI methods, what does 'SHAP' stand for?",
+          options: ["Shapley Additive exPlanations", "Shared Hierarchical Analytics Process", "Structured Heuristic Assessment Program", "Supervised Hyperparameter Analysis Plot"],
+          correct: 0
+        },
+        {
+          question: "Which optimization method uses first and second moments of the gradients to adapt learning rates?",
+          options: ["Stochastic Gradient Descent (SGD)", "RMSProp", "Adam Optimizer", "Adagrad"],
+          correct: 2
+        },
+        {
+          question: "NP-Complete problems are computationally defined as:",
+          options: ["Solvable in polynomial time, verifiable in exponential time.", "Non-solvable under any classical machine model.", "NP-Hard and also in the NP complexity class.", "Solvable in constant logarithmic complexity time."],
+          correct: 2
+        }
+      ];
+
+      const [selectedAnswers, setSelectedAnswers] = useState({});
+      const [quizSubmitted, setQuizSubmitted] = useState(false);
+      const [quizScore, setQuizScore] = useState(0);
+      const [timer, setTimer] = useState(120); // 2 minutes countdown
+      const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+      const [timerActive, setTimerActive] = useState(true);
+      const timerRef = useRef(null);
+
+      // Setup Timer Interval
+      useEffect(() => {
+        if (timerActive && timer > 0) {
+          timerRef.current = setInterval(() => {
+            setTimer((prev) => prev - 1);
+          }, 1000);
+        } else if (timer === 0 && !quizSubmitted) {
+          handleSubmitQuiz();
+        }
+
+        return () => clearInterval(timerRef.current);
+      }, [timer, timerActive]);
+
+      const handleSelectOption = (qIdx, oIdx) => {
+        if (quizSubmitted) return;
+        setSelectedAnswers({
+          ...selectedAnswers,
+          [qIdx]: oIdx
+        });
+      };
+
+      const handleSubmitQuiz = () => {
+        if (quizSubmitted) return;
+        setTimerActive(false);
+        clearInterval(timerRef.current);
+        
+        let score = 0;
+        questions.forEach((q, idx) => {
+          if (selectedAnswers[idx] === q.correct) {
+            score += 1;
+          }
+        });
+        
+        setQuizScore(score);
+        setQuizSubmitted(true);
+      };
+
+      const handleResetQuiz = () => {
+        setSelectedAnswers({});
+        setQuizSubmitted(false);
+        setQuizScore(0);
+        setTimer(120);
+        setCurrentQuestionIndex(0);
+        setTimerActive(true);
+      };
+
+      // Format Timer string
+      const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      };
+
+      return (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center mb-10 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Assessment Sandbox</span>
+            <h1 className="text-3xl font-serif font-bold text-navy-950 dark:text-white">CS 401 / 302 Conceptual Mini-Quiz</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left Box: Active Question (8 Columns) */}
+            <div className="lg:col-span-8 space-y-6">
+              
+              {!quizSubmitted ? (
+                <div className="glass-card p-6 md:p-8 space-y-6">
+                  {/* Header info */}
+                  <div className="flex justify-between items-center border-b border-navy-100 dark:border-navy-800 pb-3">
+                    <span className="text-xs font-bold text-navy-500">Question {currentQuestionIndex + 1} of {questions.length}</span>
+                    <div className="text-sm font-bold text-rose-500 flex items-center space-x-1.5">
+                      <i className="fa-solid fa-hourglass-half"></i>
+                      <span>Time Remaining: {formatTime(timer)}</span>
+                    </div>
+                  </div>
+
+                  {/* Question Text */}
+                  <h3 className="font-serif font-bold text-lg md:text-xl text-navy-950 dark:text-white leading-snug">
+                    {questions[currentQuestionIndex].question}
+                  </h3>
+
+                  {/* Options List */}
+                  <div className="space-y-3 pt-2">
+                    {questions[currentQuestionIndex].options.map((option, idx) => {
+                      const isSelected = selectedAnswers[currentQuestionIndex] === idx;
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => handleSelectOption(currentQuestionIndex, idx)}
+                          className={`w-full text-left p-4 rounded-xl border text-sm font-medium transition-all duration-200 flex items-center justify-between ${
+                            isSelected 
+                              ? 'bg-navy-900/10 border-gold-500 text-gold-600 dark:bg-gold-500/10 dark:text-gold-400 font-semibold' 
+                              : 'bg-white/40 border-navy-100 hover:bg-navy-100/50 dark:bg-navy-900/20 dark:border-navy-850 dark:hover:bg-navy-900/40 text-navy-700 dark:text-navy-300'
+                          }`}
+                        >
+                          <span>{option}</span>
+                          <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] ${
+                            isSelected ? 'bg-gold-500 border-gold-500 text-navy-950 font-bold' : 'border-navy-300 dark:border-navy-700'
+                          }`}>
+                            {isSelected && <i className="fa-solid fa-check"></i>}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Navigation buttons */}
+                  <div className="flex justify-between items-center border-t border-navy-100 dark:border-navy-800 pt-4 mt-6">
+                    <button
+                      disabled={currentQuestionIndex === 0}
+                      onClick={() => setCurrentQuestionIndex((prev) => prev - 1)}
+                      className="px-4 py-2 text-xs font-bold text-navy-600 dark:text-navy-300 hover:text-navy-950 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none flex items-center space-x-1"
+                    >
+                      <i className="fa-solid fa-arrow-left"></i>
+                      <span>Previous</span>
+                    </button>
+                    
+                    {currentQuestionIndex < questions.length - 1 ? (
+                      <button
+                        onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
+                        className="px-5 py-2.5 bg-navy-900 dark:bg-navy-800 hover:bg-navy-950 text-white rounded-lg text-xs font-bold flex items-center space-x-1 transition-all"
+                      >
+                        <span>Next Question</span>
+                        <i className="fa-solid fa-arrow-right"></i>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleSubmitQuiz}
+                        className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1 shadow-lg shadow-gold-500/20 transition-all"
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Submit Answers</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                /* RESULT DASHBOARD CARD */
+                <div className="glass-card p-6 md:p-8 space-y-6 text-center">
+                  <div className="w-16 h-16 rounded-full bg-gold-500/10 dark:bg-gold-500/20 border-2 border-gold-500 flex items-center justify-center mx-auto text-gold-500 text-2xl animate-bounce">
+                    <i className="fa-solid fa-square-poll-vertical"></i>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold tracking-widest text-navy-400 dark:text-navy-500 uppercase">Quiz Results Submitted</span>
+                    <h2 className="text-2xl font-serif font-bold text-navy-950 dark:text-white">Your Performance Summary</h2>
+                    <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+                  </div>
+
+                  <div className="max-w-xs mx-auto py-6 bg-navy-100/30 dark:bg-navy-900/30 border border-navy-100 dark:border-navy-850 rounded-2xl">
+                    <span className="text-[10px] font-bold text-navy-450 dark:text-navy-500 uppercase block tracking-wider">Final Score</span>
+                    <span className="text-4xl md:text-5xl font-extrabold text-navy-950 dark:text-white font-serif">{quizScore} / {questions.length}</span>
+                    <span className="block text-xs font-bold text-gold-500 mt-1 uppercase tracking-wider">
+                      {Math.round((quizScore / questions.length) * 100)}% Grade
+                    </span>
+                  </div>
+
+                  <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300 max-w-md mx-auto leading-relaxed">
+                    {quizScore === questions.length && "Exceptional work! You have shown a perfect logical command of deep network models and algorithmic limits."}
+                    {quizScore >= 3 && quizScore < questions.length && "Good effort. You have established strong baseline mechanics, though reviewing computational complex dynamics or SHAP formulations is recommended."}
+                    {quizScore < 3 && "Keep learning! Please check the resources tab to review lecture PDFs, textbook references, and tutorial logs."}
+                  </p>
+
+                  <div className="pt-4">
+                    <button
+                      onClick={handleResetQuiz}
+                      className="px-6 py-3 bg-navy-900 dark:bg-gold-500 dark:hover:bg-gold-600 dark:text-navy-950 text-white rounded-xl text-xs font-bold flex items-center space-x-2 mx-auto shadow-md transition-all duration-300 hover:scale-105"
+                    >
+                      <i className="fa-solid fa-rotate-left"></i>
+                      <span>Retake Quiz</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* Right Box: Question Nav Grid & Timer (4 Columns) */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="glass-card p-5 space-y-4">
+                <h3 className="font-serif font-bold text-sm text-navy-950 dark:text-white tracking-wide uppercase border-b border-navy-100 dark:border-navy-800 pb-2">
+                  Question Navigator
+                </h3>
+                
+                <div className="grid grid-cols-5 gap-2">
+                  {questions.map((_, idx) => {
+                    const isAnswered = selectedAnswers[idx] !== undefined;
+                    const isActive = currentQuestionIndex === idx;
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => !quizSubmitted && setCurrentQuestionIndex(idx)}
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold transition-all border ${
+                          isActive 
+                            ? 'bg-gold-500 border-gold-500 text-navy-950 scale-105 font-bold shadow-md shadow-gold-500/20' 
+                            : isAnswered 
+                              ? 'bg-navy-900 border-navy-900 text-white dark:bg-navy-800 dark:border-navy-850 dark:text-gold-400' 
+                              : 'bg-white/30 border-navy-100 text-navy-500 dark:bg-navy-900/20 dark:border-navy-800'
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="text-[11px] text-navy-500 dark:text-navy-400 pt-2 border-t border-navy-100 dark:border-navy-850 space-y-1.5">
+                  <div className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-gold-500"></span>
+                    <span>Currently Active</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-navy-900 dark:bg-navy-850"></span>
+                    <span>Answered Question</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-white dark:bg-navy-900/20 border border-navy-100 dark:border-navy-800"></span>
+                    <span>Unanswered</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- STUDENT ACADEMIC DASHBOARD (DEMO UI) ---
+    function DashboardSection() {
+      const attendanceLogs = [
+        { lecture: 'L1: Introduction & Scope', date: 'Jul 01, 2026', time: '10:00 AM', status: 'Present' },
+        { lecture: 'L2: Optimization Formulations', date: 'Jul 03, 2026', time: '10:00 AM', status: 'Present' },
+        { lecture: 'L3: Backprop Calculus & Chains', date: 'Jul 08, 2026', time: '10:00 AM', status: 'Absent' },
+        { lecture: 'L4: Multi-Layer Neural Architectures', date: 'Jul 10, 2026', time: '10:00 AM', status: 'Present' }
+      ];
+
+      const performanceMetrics = [
+        { metric: 'Internal Marks', value: '44 / 50', pct: 88, theme: 'bg-indigo-500' },
+        { metric: 'Practical Evaluation', value: '28 / 30', pct: 93, theme: 'bg-emerald-500' },
+        { metric: 'Quiz Evaluations', value: '18 / 20', pct: 90, theme: 'bg-rose-500' }
+      ];
+
+      // Draw Chart.js graphs inside useEffect when component mounts
+      useEffect(() => {
+        // Line chart for GPA progress
+        const gpaCtx = document.getElementById('gpaProgressChart');
+        if (gpaCtx) {
+          new Chart(gpaCtx, {
+            type: 'line',
+            data: {
+              labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'],
+              datasets: [{
+                label: 'GPA Track',
+                data: [3.45, 3.62, 3.58, 3.75, 3.80, 3.82],
+                borderColor: '#D4AF37', // Gold
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#102B4C',
+                pointBorderColor: '#D4AF37',
+                pointHoverRadius: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: { min: 3.0, max: 4.0, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Bar Chart for class comparisons
+        const scoresCtx = document.getElementById('scoresCompareChart');
+        if (scoresCtx) {
+          new Chart(scoresCtx, {
+            type: 'bar',
+            data: {
+              labels: ['Class Max', 'Class Avg', 'Your Score'],
+              datasets: [{
+                label: 'Performance Analysis',
+                data: [98, 76, 91],
+                backgroundColor: [
+                  '#102B4C', // Navy
+                  '#627D98', // Soft Navy
+                  '#D4AF37'  // Gold
+                ],
+                borderWidth: 0,
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: { min: 0, max: 100, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+        }
+      }, []);
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Student Dashboard Portal</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Student Academic Information</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">View static sample database tracking overall attendance logs, internal practical evaluations, cumulative GPA indexes, and class standing statistics.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left: Overall Stats Cards & Logs (7 Columns) */}
+            <div className="lg:col-span-7 space-y-6">
+              
+              {/* Stats Overview */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                
+                {/* GPA Card */}
+                <div className="glass-card p-5 border-l-4 border-l-gold-500 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold text-navy-400 dark:text-navy-500 uppercase">Cumulative GPA</span>
+                    <span className="block text-2xl font-bold font-serif text-navy-950 dark:text-white mt-1">3.82 / 4.00</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-gold-500/10 dark:bg-gold-500/20 text-gold-500 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-graduation-cap"></i>
+                  </div>
+                </div>
+
+                {/* Attendance Summary */}
+                <div className="glass-card p-5 border-l-4 border-l-indigo-500 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold text-navy-400 dark:text-navy-550 uppercase">Total Attendance</span>
+                    <span className="block text-2xl font-bold font-serif text-navy-950 dark:text-white mt-1">88.5%</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-user-check"></i>
+                  </div>
+                </div>
+
+                {/* Standing Class */}
+                <div className="glass-card p-5 border-l-4 border-l-emerald-500 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold text-navy-400 dark:text-navy-550 uppercase">Class Rank</span>
+                    <span className="block text-2xl font-bold font-serif text-navy-950 dark:text-white mt-1">5th of 120</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-lg">
+                    <i className="fa-solid fa-ranking-star"></i>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Attendance Log Table */}
+              <div className="glass-card p-6">
+                <h3 className="font-serif font-bold text-lg text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-800 pb-3 mb-4">
+                  <i className="fa-solid fa-calendar-check text-gold-500"></i>
+                  <span>Recent Lecture Attendance Log</span>
+                </h3>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs md:text-sm">
+                    <thead>
+                      <tr className="border-b border-navy-100 dark:border-navy-800 text-navy-400 dark:text-navy-505 font-semibold">
+                        <th className="py-2.5">Lecture Code & Topic</th>
+                        <th className="py-2.5">Log Date</th>
+                        <th className="py-2.5">Time Log</th>
+                        <th className="py-2.5 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-navy-100/50 dark:divide-navy-900/30">
+                      {attendanceLogs.map((log, index) => (
+                        <tr key={index} className="text-navy-700 dark:text-navy-200">
+                          <td className="py-3 font-semibold">{log.lecture}</td>
+                          <td className="py-3">{log.date}</td>
+                          <td className="py-3">{log.time}</td>
+                          <td className="py-3 text-right">
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              log.status === 'Present' 
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' 
+                                : 'bg-rose-500/10 text-rose-600 dark:text-rose-450'
+                            }`}>
+                              {log.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Right: Custom Evaluation Metrics & Charts (5 Columns) */}
+            <div className="lg:col-span-5 space-y-6">
+              
+              {/* Progress Evaluation bars */}
+              <div className="glass-card p-6 space-y-4">
+                <h3 className="font-serif font-bold text-lg text-navy-950 dark:text-white flex items-center space-x-2 border-b border-navy-100 dark:border-navy-800 pb-3 mb-2">
+                  <i className="fa-solid fa-clipboard-check text-gold-500"></i>
+                  <span>Evaluation Component Tracker</span>
+                </h3>
+
+                <div className="space-y-4">
+                  {performanceMetrics.map((item, index) => (
+                    <div key={index} className="space-y-1.5">
+                      <div className="flex justify-between items-center text-xs md:text-sm font-semibold">
+                        <span className="text-navy-700 dark:text-navy-200">{item.metric}</span>
+                        <span className="text-gold-500 font-bold">{item.value}</span>
+                      </div>
+                      <div className="w-full h-2 bg-navy-100 dark:bg-navy-900 rounded-full overflow-hidden">
+                        <div className={`h-full ${item.theme} rounded-full`} style={{ width: `${item.pct}%` }}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Performance Charts */}
+              <div className="glass-card p-6 space-y-6">
+                
+                {/* GPA Line Chart */}
+                <div className="space-y-2">
+                  <h4 className="font-serif font-bold text-sm text-navy-950 dark:text-white uppercase tracking-wide">Semester-wise GPA Track</h4>
+                  <div className="h-48 relative">
+                    <canvas id="gpaProgressChart"></canvas>
+                  </div>
+                </div>
+
+                {/* Score comparisons */}
+                <div className="space-y-2 pt-4 border-t border-navy-100 dark:border-navy-800">
+                  <h4 className="font-serif font-bold text-sm text-navy-950 dark:text-white uppercase tracking-wide">Class Comparison Index (CS 401)</h4>
+                  <div className="h-48 relative">
+                    <canvas id="scoresCompareChart"></canvas>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- RESEARCH PUBLICATION SECTION ---
+    function ResearchSection() {
+      const [activeResearchTab, setActiveResearchTab] = useState('journals');
+
+      const researchCategories = {
+        journals: [
+          { title: "Interpreting Convolutional Layers via Hierarchical Shapley Additive Explanations", journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)", year: "2025", impact: "24.31", citation: "32", link: "#" },
+          { title: "Neuro-Symbolic Reinforcement Learning under Dense Boundary Constraints", journal: "Journal of Artificial Intelligence Research (JAIR)", year: "2023", impact: "3.24", citation: "128", link: "#" },
+          { title: "Efficient Transformers for Safety-Critical Autonomous UAV Flight Systems", journal: "ACM Transactions on Autonomous and Adaptive Systems", year: "2022", impact: "2.10", citation: "86", link: "#" }
+        ],
+        conferences: [
+          { title: "Explainable Deep Learning Models for Complex Robotic Path Optimizations", conf: "International Conference on Machine Learning (ICML)", year: "2024", location: "Vienna, Austria", citations: "42" },
+          { title: "Towards Safe Human-Robot Interaction Using Real-time SHAP Feedback Loops", conf: "ACM/IEEE International Conference on Human-Robot Interaction (HRI)", year: "2023", location: "Stockholm, Sweden", citations: "76" },
+          { title: "Pruning Self-Attention Networks for Edge Device Deployments", conf: "Neural Information Processing Systems (NeurIPS)", year: "2021", location: "Virtual", citations: "112" }
+        ],
+        books: [
+          { title: "Foundations of Explainable Machine Learning", publisher: "Cambridge University Press", role: "Co-Author", year: "2024", pages: "480 pp" },
+          { title: "Chapter 12: Explainability Paradigms in Neuro-Symbolic AI", bookTitle: "Neuro-Symbolic Computing Architectures", publisher: "Springer-Verlag", year: "2022" }
+        ],
+        patents: [
+          { title: "Method and System for Explaining Deep Neural Network Classifications in Real-Time", patentId: "US Patent 11,842,940", status: "Granted", year: "2024" },
+          { title: "Sensor Fusion Array for Obstacle Detection in Autonomous Humanoid Robots", patentId: "US Patent Application 17/984,332", status: "Published / Pending", year: "2023" }
+        ]
+      };
+
+      const projects = [
+        { title: "Explainable AI in Medical Image Classification", funder: "National Science Foundation (NSF)", budget: "$450,000", status: "Active (2024 - 2027)" },
+        { title: "Next-generation Autonomous Robotic Warehouse Operators", funder: "Aetheris Industrial Robotics Consortium", budget: "$320,000", status: "Active (2025 - 2026)" }
+      ];
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Scientific Contributions</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Research & Publications</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Explore peer-reviewed scientific journals, book chapters, conference papers, active patents, and funded research projects.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left: Research Category Toggle (4 Columns) */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="glass-card p-5 space-y-3">
+                <h3 className="font-serif font-bold text-base text-navy-950 dark:text-white tracking-wide uppercase border-b border-navy-100 dark:border-navy-800 pb-2">
+                  Publication Archives
+                </h3>
+                
+                <div className="space-y-2">
+                  {[
+                    { id: 'journals', label: 'Journal Articles', icon: 'fa-file-lines' },
+                    { id: 'conferences', label: 'Conference Papers', icon: 'fa-globe' },
+                    { id: 'books', label: 'Books & Chapters', icon: 'fa-book' },
+                    { id: 'patents', label: 'Patents Filed', icon: 'fa-lightbulb' }
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => setActiveResearchTab(cat.id)}
+                      className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center space-x-3 text-xs md:text-sm font-semibold border ${
+                        activeResearchTab === cat.id 
+                          ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950 border-gold-500 shadow-md' 
+                          : 'bg-white/40 hover:bg-navy-100 dark:bg-navy-900/30 dark:hover:bg-navy-900/60 border-transparent text-navy-700 dark:text-navy-300'
+                      }`}
+                    >
+                      <i className={`fa-solid ${cat.icon} w-5`}></i>
+                      <span>{cat.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Research projects card */}
+              <div className="glass-card p-5 space-y-4">
+                <h3 className="font-serif font-bold text-base text-navy-950 dark:text-white tracking-wide uppercase border-b border-navy-100 dark:border-navy-800 pb-2">
+                  Funded Research Projects
+                </h3>
+                <div className="space-y-3">
+                  {projects.map((proj, idx) => (
+                    <div key={idx} className="p-3 bg-white/30 dark:bg-navy-900/20 border border-white/20 dark:border-navy-850 rounded-xl space-y-1">
+                      <h4 className="text-xs font-bold text-navy-950 dark:text-white leading-tight">{proj.title}</h4>
+                      <span className="block text-[10px] font-semibold text-navy-450 dark:text-navy-500 uppercase">{proj.funder}</span>
+                      <div className="flex justify-between items-center text-[10px] pt-1">
+                        <span className="font-bold text-gold-600 dark:text-gold-400">{proj.budget}</span>
+                        <span className="font-semibold text-navy-500 dark:text-navy-400">{proj.status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Detailed list per Category (8 Columns) */}
+            <div className="lg:col-span-8">
+              <div className="glass-card p-6 md:p-8 space-y-6">
+                
+                {/* JOURNAL TAB PANEL */}
+                {activeResearchTab === 'journals' && (
+                  <div className="space-y-6">
+                    <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                      Peer-Reviewed Journals
+                    </h3>
+                    <div className="divide-y divide-navy-100/50 dark:divide-navy-900/30 space-y-6">
+                      {researchCategories.journals.map((paper, idx) => (
+                        <div key={idx} className={`${idx > 0 ? 'pt-6' : ''} space-y-2`}>
+                          <h4 className="text-base font-bold text-navy-950 dark:text-white hover:text-gold-500 dark:hover:text-gold-400 transition-colors">
+                            {paper.title}
+                          </h4>
+                          <p className="text-xs md:text-sm text-navy-600 dark:text-navy-305">
+                            <strong>Published in:</strong> {paper.journal} (Vol. {paper.year})
+                          </p>
+                          <div className="flex items-center space-x-4 text-xs font-semibold text-navy-550 dark:text-navy-450 pt-1">
+                            <span className="flex items-center">
+                              <i className="fa-solid fa-chart-line text-gold-500 mr-1"></i>
+                              Impact Factor: {paper.impact}
+                            </span>
+                            <span className="flex items-center">
+                              <i className="fa-solid fa-quote-left text-gold-500 mr-1"></i>
+                              Citations: {paper.citation}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* CONFERENCES TAB PANEL */}
+                {activeResearchTab === 'conferences' && (
+                  <div className="space-y-6">
+                    <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                      Conference Presentations
+                    </h3>
+                    <div className="divide-y divide-navy-100/50 dark:divide-navy-900/30 space-y-6">
+                      {researchCategories.conferences.map((conf, idx) => (
+                        <div key={idx} className={`${idx > 0 ? 'pt-6' : ''} space-y-2`}>
+                          <h4 className="text-base font-bold text-navy-950 dark:text-white hover:text-gold-500 dark:hover:text-gold-400 transition-colors">
+                            {conf.title}
+                          </h4>
+                          <p className="text-xs md:text-sm text-navy-650 dark:text-navy-300">
+                            <strong>Proceedings of:</strong> {conf.conf} ({conf.year})
+                          </p>
+                          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-navy-500 dark:text-navy-450 pt-1">
+                            <span className="flex items-center">
+                              <i className="fa-solid fa-location-dot text-gold-500 mr-1"></i>
+                              {conf.location}
+                            </span>
+                            <span className="flex items-center">
+                              <i className="fa-solid fa-quote-left text-gold-500 mr-1"></i>
+                              Citations: {conf.citations}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* BOOKS & CHAPTERS PANEL */}
+                {activeResearchTab === 'books' && (
+                  <div className="space-y-6">
+                    <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                      Books & Chapter Contributions
+                    </h3>
+                    <div className="divide-y divide-navy-100/50 dark:divide-navy-900/30 space-y-6">
+                      {researchCategories.books.map((book, idx) => (
+                        <div key={idx} className={`${idx > 0 ? 'pt-6' : ''} space-y-2`}>
+                          <h4 className="text-base font-bold text-navy-950 dark:text-white hover:text-gold-500 dark:hover:text-gold-400 transition-colors">
+                            {book.title}
+                          </h4>
+                          {book.bookTitle && (
+                            <p className="text-xs md:text-sm text-navy-650 dark:text-navy-300">
+                              <strong>Book:</strong> {book.bookTitle}
+                            </p>
+                          )}
+                          <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300">
+                            <strong>Publisher:</strong> {book.publisher} ({book.year}) {book.pages && `| ${book.pages}`}
+                          </p>
+                          <span className="inline-block text-[10px] font-bold bg-gold-500/10 text-gold-600 dark:text-gold-400 px-2 py-0.5 rounded">
+                            {book.role || "Contributing Author"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* PATENTS PANEL */}
+                {activeResearchTab === 'patents' && (
+                  <div className="space-y-6">
+                    <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                      Patents Filings
+                    </h3>
+                    <div className="divide-y divide-navy-100/50 dark:divide-navy-900/30 space-y-6">
+                      {researchCategories.patents.map((pat, idx) => (
+                        <div key={idx} className={`${idx > 0 ? 'pt-6' : ''} space-y-2`}>
+                          <h4 className="text-base font-bold text-navy-950 dark:text-white hover:text-gold-500 dark:hover:text-gold-400 transition-colors">
+                            {pat.title}
+                          </h4>
+                          <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300 font-semibold">
+                            <strong>Reference Number:</strong> {pat.patentId}
+                          </p>
+                          <div className="flex justify-between items-center text-xs font-semibold pt-1">
+                            <span className="text-navy-500 dark:text-navy-450">Filing Year: {pat.year}</span>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              pat.status === 'Granted' 
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' 
+                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            }`}>
+                              {pat.status}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- ACHIEVEMENTS TIMELINE ---
+    function AchievementsSection() {
+      const achievementsList = [
+        { year: '2025', title: 'Outstanding Educator Award', desc: 'Awarded by Aetheris Institute of Technology for pedagogical excellence and research mentorship in safety-critical autonomous systems.' },
+        { year: '2024', title: 'NSF Research Fellowship Grant', desc: 'Received $450,000 research award from the National Science Foundation for research on interpretable Neural Networks.' },
+        { year: '2023', title: 'Invited Keynote Speaker (HRI Conference)', desc: 'Presented key lecture "Building Transparent Brains for Machines" at the HRI Conference, Stockholm, Sweden.' },
+        { year: '2022', title: 'IEEE Senior Membership Elevation', desc: 'Elevated to Senior Member grade of the IEEE computer society in recognition of sustained scientific contributions.' },
+        { year: '2021', title: 'Best Research Paper Award', desc: 'Conferred at AI World Summit for paper "Explainable Convolutional Fusion in Industrial Automated Sorting Robots".' }
+      ];
+
+      return (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Honors & Milestones</span>
+            <h1 className="text-3xl font-serif font-bold text-navy-950 dark:text-white">Achievements & Recognition</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">A historical chronicle of professional awards, fellowships, guest lectures, and institutional milestones.</p>
+          </div>
+
+          <div className="glass-card p-6 md:p-8">
+            <div className="relative border-l-2 border-gold-500/20 ml-4 md:ml-8 pl-8 md:pl-12 space-y-12">
+              {achievementsList.map((item, index) => (
+                <div key={index} className="relative group">
+                  
+                  {/* Timeline Badge */}
+                  <span className="absolute -left-[45px] md:-left-[63px] top-1.5 w-6 h-6 rounded-full bg-navy-900 border-2 border-gold-500 flex items-center justify-center shadow-lg group-hover:bg-gold-500 transition-colors duration-305">
+                    <i className="fa-solid fa-award text-[10px] text-gold-500 group-hover:text-navy-950"></i>
+                  </span>
+
+                  <div className="space-y-1">
+                    <span className="inline-block text-xs font-bold text-gold-600 dark:text-gold-400 px-2.5 py-0.5 bg-gold-500/10 dark:bg-gold-500/20 rounded-md">
+                      Year {item.year}
+                    </span>
+                    <h3 className="text-lg font-bold text-navy-950 dark:text-white group-hover:text-gold-500 dark:group-hover:text-gold-400 transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs md:text-sm text-navy-600 dark:text-navy-300 leading-relaxed pt-1 max-w-2xl">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- PHOTO GALLERY (MASONRY LAYOUT) ---
+    function GallerySection() {
+      const [activeFilter, setActiveFilter] = useState('all');
+
+      const galleryPhotos = [
+        { src: './assets/images/classroom.jpg', category: 'classroom', alt: 'Lecture Presentation', caption: 'CS 401: Deep Learning Lecture Presentation' },
+        { src: './assets/images/laboratory.jpg', category: 'laboratory', alt: 'Systems Lab', caption: 'Deep Learning & Autonomous Systems Laboratory Setup' },
+        { src: './assets/images/seminar.jpg', category: 'seminar', alt: 'Academic Workshop Seminar', caption: 'Explainable AI Academic Workshop Session 2026' },
+        { src: './assets/images/professor.jpg', category: 'achievements', alt: 'Awards event speech', caption: 'Dr. Vance addressing the Annual AI Summit' }
+      ];
+
+      const filteredPhotos = activeFilter === 'all' 
+        ? galleryPhotos 
+        : galleryPhotos.filter(p => p.category === activeFilter);
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Campus Captures</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Academic Gallery</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Explore snapshots of active classroom seminars, research laboratories setups, and collaborative academic events.</p>
+          </div>
+
+          {/* Filter Toolbar */}
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
+            {[
+              { id: 'all', label: 'All Photos' },
+              { id: 'classroom', label: 'Classroom Lectures' },
+              { id: 'laboratory', label: 'Research Lab' },
+              { id: 'seminar', label: 'Workshops & Seminars' },
+              { id: 'achievements', label: 'Events & Honors' }
+            ].map((btn) => (
+              <button
+                key={btn.id}
+                onClick={() => setActiveFilter(btn.id)}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all border ${
+                  activeFilter === btn.id 
+                    ? 'bg-navy-900 border-navy-900 text-white dark:bg-gold-500 dark:border-gold-500 dark:text-navy-950 font-bold' 
+                    : 'bg-white/40 border-navy-100 hover:bg-navy-100 dark:bg-navy-900/20 dark:border-navy-800 dark:hover:bg-navy-900/40 text-navy-700 dark:text-navy-300'
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Masonry-Style Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredPhotos.map((photo, index) => (
+              <div key={index} className="group glass-card overflow-hidden p-3 relative transform hover:-translate-y-1 transition-all duration-300">
+                <div className="relative rounded-xl overflow-hidden h-[240px] md:h-[300px] bg-navy-100 dark:bg-navy-950 flex items-center justify-center">
+                  <img 
+                    src={photo.src} 
+                    alt={photo.alt} 
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onError={(e) => {
+                      // Fallback if local image load fails
+                      e.target.src = 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=600&auto=format&fit=crop';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-305 flex flex-col justify-end p-6">
+                    <span className="text-[10px] font-bold text-gold-400 uppercase tracking-widest">{photo.category}</span>
+                    <h3 className="text-white text-base font-bold font-serif leading-tight mt-1">{photo.caption}</h3>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // --- CONTACT PAGE & VALIDATION ---
+    function ContactSection() {
+      const [formData, setFormData] = useState({ name: '', email: '', role: 'Student', msg: '' });
+      const [formErrors, setFormErrors] = useState({});
+      const [submitSuccess, setSubmitSuccess] = useState(false);
+
+      const faqs = [
+        { q: "Where is your office located, and how do I schedule appointments?", a: "My office is located in Engineering Hall, Suite 408-A. You can schedule slots during my active office hours (Mon & Wed, 2:00 PM – 4:00 PM) by sending an email or via the booking button in the Hero section." },
+        { q: "How do I apply for research assistantship under your supervision?", a: "Ph.D. candidates or research fellowship aspirants can send a detailed CV, transcripts, and a brief statement of purpose focusing on safety-critical neural networks directly to my email address." },
+        { q: "Can I request a professional recommendation letter?", a: "Recommendation letter requests must be made at least 3 weeks prior to deadlines. Ensure you have completed at least one of my courses with a minimum B+ grade before applying." }
+      ];
+
+      const [activeFaq, setActiveFaq] = useState(null);
+
+      const handleFaqToggle = (idx) => {
+        setActiveFaq(activeFaq === idx ? null : idx);
+      };
+
+      const handleInput = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        let errors = {};
+        
+        if (!formData.name.trim()) errors.name = "Full name is required.";
+        if (!formData.email.trim()) {
+          errors.email = "Email is required.";
+        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+          errors.email = "Please specify a valid email address.";
+        }
+        if (!formData.msg.trim()) errors.msg = "Message content is required.";
+
+        if (Object.keys(errors).length > 0) {
+          setFormErrors(errors);
+        } else {
+          setFormErrors({});
+          setSubmitSuccess(true);
+          setFormData({ name: '', email: '', role: 'Student', msg: '' });
+          setTimeout(() => setSubmitSuccess(false), 5000);
+        }
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="text-xs font-bold tracking-widest text-gold-500 uppercase">Get In Touch</span>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-navy-950 dark:text-white">Contact & Support</h1>
+            <div className="w-16 h-1 bg-gold-500 mx-auto"></div>
+            <p className="text-sm text-navy-500 dark:text-navy-400">Have questions about class, syllabus, or research collaborations? Submit the message form or schedule regular office appointments.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left: Contact Info & Map placeholder (5 Columns) */}
+            <div className="lg:col-span-5 space-y-6">
+              
+              <div className="glass-card p-6 space-y-6">
+                <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                  Contact Information
+                </h3>
+                
+                <div className="space-y-4 text-xs md:text-sm">
+                  
+                  <div className="flex items-start space-x-3 text-navy-700 dark:text-navy-300">
+                    <div className="w-8 h-8 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-500 mt-0.5">
+                      <i className="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div>
+                      <span className="font-bold block">Office Location</span>
+                      <span>Engineering Hall, Suite 408-A</span>
+                      <span className="block text-navy-405">Aetheris Institute of Technology</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3 text-navy-700 dark:text-navy-300">
+                    <div className="w-8 h-8 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-500 mt-0.5">
+                      <i className="fa-solid fa-envelope"></i>
+                    </div>
+                    <div>
+                      <span className="font-bold block">Official Email</span>
+                      <span className="hover:text-gold-500 transition-colors">evelyn.vance@aetheris.edu</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3 text-navy-700 dark:text-navy-300">
+                    <div className="w-8 h-8 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-500 mt-0.5">
+                      <i className="fa-solid fa-phone"></i>
+                    </div>
+                    <div>
+                      <span className="font-bold block">Direct Office Line</span>
+                      <span>+1 (555) 482-9018</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3 text-navy-700 dark:text-navy-300">
+                    <div className="w-8 h-8 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-500 mt-0.5">
+                      <i className="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                      <span className="font-bold block">Office Hours</span>
+                      <span>Mon & Wed, 2:00 PM – 4:00 PM</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Map Placeholder Graphic */}
+              <div className="glass-card overflow-hidden p-3 relative h-64 flex flex-col justify-between">
+                <div className="rounded-xl overflow-hidden bg-navy-100 dark:bg-navy-950 h-full flex flex-col items-center justify-center text-navy-400 relative">
+                  <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
+                  <i className="fa-solid fa-map-location-dot text-4xl text-gold-500 mb-2"></i>
+                  <span className="text-xs font-bold text-navy-700 dark:text-navy-300">Aetheris Institute of Technology Campus</span>
+                  <span className="text-[10px] text-navy-400">Engineering Hall Campus Coordinates: 42.3601° N, 71.0942° W</span>
+                  
+                  {/* Google maps link */}
+                  <a 
+                    href="https://maps.google.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="absolute bottom-4 px-4 py-2 bg-navy-900 hover:bg-navy-950 dark:bg-gold-500 dark:hover:bg-gold-600 dark:text-navy-950 text-white rounded-lg text-[10px] font-bold uppercase transition-all"
+                  >
+                    Open Google Maps
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Right: Message Form & FAQs (7 Columns) */}
+            <div className="lg:col-span-7 space-y-6">
+              
+              {/* Form */}
+              <div className="glass-card p-6 md:p-8">
+                <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3 mb-6">
+                  Send Academic Message
+                </h3>
+
+                {submitSuccess && (
+                  <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-xl text-xs font-semibold flex items-center space-x-2">
+                    <i className="fa-solid fa-circle-check text-base"></i>
+                    <span>Your inquiry was compiled and submitted successfully (Front-End Simulation only)!</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-navy-400 dark:text-navy-500 uppercase tracking-wide">Full Name</label>
+                      <input 
+                        type="text" 
+                        name="name" 
+                        value={formData.name} 
+                        onChange={handleInput} 
+                        className="w-full px-4 py-3 text-xs md:text-sm glass-input"
+                        placeholder="John Doe"
+                      />
+                      {formErrors.name && <span className="text-[10px] font-semibold text-rose-500">{formErrors.name}</span>}
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-navy-400 dark:text-navy-500 uppercase tracking-wide">Email Address</label>
+                      <input 
+                        type="text" 
+                        name="email" 
+                        value={formData.email} 
+                        onChange={handleInput} 
+                        className="w-full px-4 py-3 text-xs md:text-sm glass-input"
+                        placeholder="john@example.com"
+                      />
+                      {formErrors.email && <span className="text-[10px] font-semibold text-rose-500">{formErrors.email}</span>}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-navy-400 dark:text-navy-505 uppercase tracking-wide">Affiliation Status</label>
+                    <select 
+                      name="role" 
+                      value={formData.role} 
+                      onChange={handleInput}
+                      className="w-full px-4 py-3 text-xs md:text-sm bg-white dark:bg-navy-900 border border-navy-200 dark:border-navy-800 rounded-xl outline-none focus:ring-2 focus:ring-gold-500 text-navy-700 dark:text-navy-300"
+                    >
+                      <option>Student (Undergraduate)</option>
+                      <option>Research Candidate / Ph.D.</option>
+                      <option>Academic Peer / Colleague</option>
+                      <option>Industry Partner</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-navy-400 dark:text-navy-505 uppercase tracking-wide">Message Content</label>
+                    <textarea 
+                      name="msg" 
+                      rows="4" 
+                      value={formData.msg} 
+                      onChange={handleInput}
+                      className="w-full px-4 py-3 text-xs md:text-sm glass-input resize-none"
+                      placeholder="Write your academic message here..."
+                    ></textarea>
+                    {formErrors.msg && <span className="text-[10px] font-semibold text-rose-500">{formErrors.msg}</span>}
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    className="shimmer-button w-full py-3.5 bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-navy-950 font-bold rounded-xl shadow-lg shadow-gold-500/25 transition-all text-xs uppercase tracking-widest"
+                  >
+                    Send Message
+                  </button>
+                </form>
+              </div>
+
+              {/* FAQs Accordion */}
+              <div className="glass-card p-6 md:p-8 space-y-4">
+                <h3 className="font-serif font-bold text-xl text-navy-950 dark:text-white border-b border-navy-100 dark:border-navy-800 pb-3">
+                  Frequently Asked Questions
+                </h3>
+                
+                <div className="space-y-2.5">
+                  {faqs.map((faq, idx) => {
+                    const isOpen = activeFaq === idx;
+                    return (
+                      <div key={idx} className="border border-navy-100 dark:border-navy-900 rounded-xl overflow-hidden">
+                        <button
+                          onClick={() => handleFaqToggle(idx)}
+                          className="w-full text-left px-5 py-4 bg-white/40 dark:bg-navy-900/10 hover:bg-navy-100/50 dark:hover:bg-navy-900/30 flex justify-between items-center text-xs md:text-sm font-semibold text-navy-800 dark:text-navy-200 transition-colors"
+                        >
+                          <span>{faq.q}</span>
+                          <i className={`fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gold-500 text-xs`}></i>
+                        </button>
+                        
+                        {isOpen && (
+                          <div className="px-5 py-4 bg-white/20 dark:bg-navy-950/20 text-xs md:text-sm text-navy-600 dark:text-navy-400 border-t border-navy-100 dark:border-navy-900 leading-relaxed">
+                            {faq.a}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- FOOTER COMPONENT ---
+    function Footer({ handleTabChange }) {
+      return (
+        <footer className="bg-navy-950 text-white border-t border-navy-900 mt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-navy-900">
+              
+              {/* Institution and copyright branding (5 Columns) */}
+              <div className="md:col-span-5 space-y-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-navy-900 flex items-center justify-center border border-gold-500/40">
+                    <span className="font-serif font-bold text-gold-500 text-lg">EV</span>
+                  </div>
+                  <div>
+                    <span className="font-serif font-bold text-lg block leading-none">Dr. Evelyn Vance</span>
+                    <span className="text-[10px] text-navy-400 font-semibold tracking-wider uppercase">Aetheris Institute of Technology</span>
+                  </div>
+                </div>
+                <p className="text-xs text-navy-400 max-w-sm leading-relaxed">
+                  Personal academic portal dedicated to deep learning research, algorithms syllabus reference, student resources download, and professional portfolio logs.
+                </p>
+              </div>
+
+              {/* Navigation column (3 Columns) */}
+              <div className="md:col-span-3 space-y-3">
+                <h4 className="text-xs font-bold text-gold-500 tracking-widest uppercase">Quick Directory</h4>
+                <div className="grid grid-cols-2 gap-2 text-xs text-navy-300 font-semibold">
+                  <button onClick={() => handleTabChange('home')} className="text-left hover:text-white transition-colors">Home</button>
+                  <button onClick={() => handleTabChange('about')} className="text-left hover:text-white transition-colors">About</button>
+                  <button onClick={() => handleTabChange('teaching')} className="text-left hover:text-white transition-colors">Teaching</button>
+                  <button onClick={() => handleTabChange('resources')} className="text-left hover:text-white transition-colors">Resources</button>
+                  <button onClick={() => handleTabChange('dashboard')} className="text-left hover:text-white transition-colors">Dashboard</button>
+                  <button onClick={() => handleTabChange('quiz')} className="text-left hover:text-white transition-colors">Quiz</button>
+                  <button onClick={() => handleTabChange('research')} className="text-left hover:text-white transition-colors">Research</button>
+                  <button onClick={() => handleTabChange('contact')} className="text-left hover:text-white transition-colors">Contact</button>
+                </div>
+              </div>
+
+              {/* Social Link column (4 Columns) */}
+              <div className="md:col-span-4 space-y-3">
+                <h4 className="text-xs font-bold text-gold-500 tracking-widest uppercase">Research Links & Contact</h4>
+                <p className="text-xs text-navy-400">
+                  Engineering Hall, Suite 408-A<br />
+                  Office Email: evelyn.vance@aetheris.edu
+                </p>
+                <div className="flex space-x-2 pt-2">
+                  <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-lg bg-navy-900 hover:bg-gold-500 hover:text-navy-950 flex items-center justify-center text-navy-350 transition-colors" title="LinkedIn">
+                    <i className="fa-brands fa-linkedin-in text-xs"></i>
+                  </a>
+                  <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-lg bg-navy-900 hover:bg-gold-500 hover:text-navy-950 flex items-center justify-center text-navy-350 transition-colors" title="Google Scholar">
+                    <i className="fa-solid fa-graduation-cap text-xs"></i>
+                  </a>
+                  <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-lg bg-navy-900 hover:bg-gold-500 hover:text-navy-950 flex items-center justify-center text-navy-350 transition-colors" title="ORCID">
+                    <i className="fa-brands fa-orcid text-xs"></i>
+                  </a>
+                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-lg bg-navy-900 hover:bg-gold-500 hover:text-navy-950 flex items-center justify-center text-navy-350 transition-colors" title="GitHub">
+                    <i className="fa-brands fa-github text-xs"></i>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Bottom Disclaimer */}
+            <div className="flex flex-col sm:flex-row justify-between items-center text-[10px] text-navy-500 pt-6">
+              <span>&copy; 2026 Dr. Evelyn Vance. All Rights Reserved. Built with React & Tailwind CSS.</span>
+              <span className="mt-2 sm:mt-0 font-semibold uppercase tracking-wider text-navy-400">Aetheris Institute of Technology Code-Veritas</span>
+            </div>
+
+          </div>
+        </footer>
+      );
+    }
+
+    // Render the React application
+    const rootElement = document.getElementById('root');
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<App />);
+  </script>
+</body>
+</html>
